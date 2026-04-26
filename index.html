@@ -1,66 +1,190 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>MindCare AI</title>
-  <style>
-    body {
-      font-family: Arial;
-      background: #e6f2ff;
-      text-align: center;
-      padding: 20px;
-    }
-    .box {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      width: 300px;
-      margin: auto;
-    }
-    input, select {
-      width: 100%;
-      margin: 10px 0;
-      padding: 8px;
-    }
-    button {
-      background: blue;
-      color: white;
-      padding: 10px;
-      border: none;
-      border-radius: 5px;
-    }
-  </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindCare AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  margin:0;
+  font-family:Arial;
+  background: linear-gradient(to right,#dbeafe,#e0f7fa);
+}
+.screen { display:none; padding:20px; text-align:center;}
+.card {
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  margin:15px auto;
+  width:90%;
+  max-width:400px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+input,select {
+  width:90%;
+  padding:10px;
+  margin:8px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+button {
+  padding:10px 20px;
+  border:none;
+  border-radius:10px;
+  background:#3b82f6;
+  color:white;
+  cursor:pointer;
+}
+h1 {color:#1e3a8a;}
+</style>
 </head>
+
 <body>
 
-<h1>MindCare AI</h1>
+<!-- LOGIN -->
+<div id="login" class="screen" style="display:block;">
+  <div class="card">
+    <h2>MindCare AI Login</h2>
+    <input placeholder="Username"><br>
+    <input type="password" placeholder="Password"><br>
+    <button onclick="show('home')">Login</button>
+  </div>
+</div>
 
-<div class="box">
-  <input type="number" id="sleep" placeholder="Sleep Hours">
-  <input type="number" id="stress" placeholder="Stress (1-10)">
-  <input type="number" id="mood" placeholder="Mood (1-10)">
-  
-  <button onclick="predict()">Predict</button>
+<!-- HOME -->
+<div id="home" class="screen">
+  <h1>How is your mind today?</h1>
+  <div class="card">
+    <button onclick="show('form')">Start Assessment</button>
+  </div>
 
-  <h2 id="result"></h2>
+  <div class="card">
+    <h3>Last 30 Days Trend</h3>
+    <canvas id="trendChart"></canvas>
+  </div>
+</div>
+
+<!-- FORM -->
+<div id="form" class="screen">
+  <h1>Assessment</h1>
+  <div class="card">
+
+    <input id="sleep" type="number" placeholder="Sleep Hours">
+    <input id="stress" type="number" placeholder="Stress (1-10)">
+    <input id="mood" type="number" placeholder="Mood (1-10)">
+    <input id="screen" type="number" placeholder="Screen Time">
+
+    <select id="activity">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+
+    <select id="social">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+
+    <input id="age" type="number" placeholder="Age">
+
+    <select id="gender">
+      <option>Male</option>
+      <option>Female</option>
+    </select>
+
+    <button onclick="predict()">Submit</button>
+
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+  <h1>Prediction Result</h1>
+
+  <div class="card">
+    <h2 id="result"></h2>
+    <p id="confidence"></p>
+    <p id="tips"></p>
+  </div>
+
+  <div class="card">
+    <canvas id="barChart"></canvas>
+  </div>
+
+  <button onclick="show('home')">Back to Home</button>
 </div>
 
 <script>
-function predict() {
-  let sleep = document.getElementById("sleep").value;
-  let stress = document.getElementById("stress").value;
 
-  let result = "";
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+  if(id==="home") loadTrend();
+}
 
-  if (sleep < 5 && stress > 7) {
-    result = "High Risk";
-  } else if (sleep < 7) {
-    result = "Medium Risk";
-  } else {
-    result = "Low Risk";
+function predict(){
+
+  let sleep=+document.getElementById("sleep").value;
+  let stress=+document.getElementById("stress").value;
+  let mood=+document.getElementById("mood").value;
+  let screen=+document.getElementById("screen").value;
+
+  let result="", tips="", confidence="";
+
+  if(stress>7 && sleep<5){
+    result="High Risk";
+    confidence="Confidence: 90%";
+    tips="Consult a professional, reduce stress, sleep more.";
+  }
+  else if(stress>5){
+    result="Medium Risk";
+    confidence="Confidence: 75%";
+    tips="Take breaks, improve routine.";
+  }
+  else{
+    result="Low Risk";
+    confidence="Confidence: 85%";
+    tips="Keep healthy habits.";
   }
 
-  document.getElementById("result").innerText = result;
+  document.getElementById("result").innerText=result;
+  document.getElementById("confidence").innerText=confidence;
+  document.getElementById("tips").innerText=tips;
+
+  // Save daily data
+  let data=JSON.parse(localStorage.getItem("mindData")||"[]");
+  data.push({date:new Date().toLocaleDateString(),stress});
+  localStorage.setItem("mindData",JSON.stringify(data));
+
+  // Bar chart
+  new Chart(document.getElementById("barChart"),{
+    type:'bar',
+    data:{
+      labels:["Sleep","Stress","Mood","Screen"],
+      datasets:[{label:"Your Data",data:[sleep,stress,mood,screen]}]
+    }
+  });
+
+  show("resultScreen");
 }
+
+function loadTrend(){
+  let data=JSON.parse(localStorage.getItem("mindData")||"[]");
+  let labels=data.map(d=>d.date);
+  let values=data.map(d=>d.stress);
+
+  new Chart(document.getElementById("trendChart"),{
+    type:'line',
+    data:{
+      labels:labels,
+      datasets:[{label:"Stress Trend",data:values}]
+    }
+  });
+}
+
 </script>
 
 </body>
