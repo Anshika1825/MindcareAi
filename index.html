@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MindCare AI</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #e6f2ff;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      margin: auto;
+    }
+    input, select {
+      width: 100%;
+      margin: 10px 0;
+      padding: 8px;
+    }
+    button {
+      background: blue;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>MindCare AI</h1>
+
+<div class="box">
+  <input type="number" id="sleep" placeholder="Sleep Hours">
+  <input type="number" id="stress" placeholder="Stress (1-10)">
+  <input type="number" id="mood" placeholder="Mood (1-10)">
+  
+  <button onclick="predict()">Predict</button>
+
+  <h2 id="result"></h2>
+</div>
+
+<script>
+function predict() {
+  let sleep = document.getElementById("sleep").value;
+  let stress = document.getElementById("stress").value;
+
+  let result = "";
+
+  if (sleep < 5 && stress > 7) {
+    result = "High Risk";
+  } else if (sleep < 7) {
+    result = "Medium Risk";
+  } else {
+    result = "Low Risk";
+  }
+
+  document.getElementById("result").innerText = result;
+}
+</script>
+
+</body>
+</html>
